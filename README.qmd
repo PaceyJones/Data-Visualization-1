@@ -1,7 +1,7 @@
 ---
 title: "Activity 3: Data visualization: fundamentals of ggplot"
-subtitle: Jan. 12th, 2026, Calvin Munson
-format: markdown_github
+subtitle: Jan. 12th, 2026, Pacey Jones and Andres Tigreros
+format: pdf
 editor: visual
 ---
 
@@ -64,7 +64,7 @@ Great! It looks like we have a dataframe with 7 columns of data. This dataset is
 Dataframes can be very large and have many columns; it is sometimes useful to be able to concisely see all of the column names of a dataframe. Just like with the `head()` function earlier, use the `colnames()` function to retrieve and look at a vector of all of the column names of this dataframe.
 
 ```{r q1}
-
+colnames(ci_np)
 ```
 
 ## Graphing basics
@@ -116,7 +116,8 @@ ggplot(data = ci_np, mapping = aes(x = year, y = visitors)) +
 Replicate the same graph, but this time with a line graph.
 
 ```{r}
-
+ggplot(data = ci_np, mapping = aes(x = year, y = visitors)) +
+  geom_line()
 ```
 
 You can add multiple geoms to one graph by simply adding another line with a `+`. This layers the additional geoms on top of the ones that come before it, so if you want to change the order of the geoms (e.g. putting the line underneath the points, which may be relevant if you add color...), just make sure the "bottom" layer comes first in the code.
@@ -130,10 +131,13 @@ ggplot(data = ci_np, mapping = aes(x = year, y = visitors)) +
 Another useful geom is `geom_smooth()`, which helps visualize patterns in the data by fitting some basic models to the data (note: this does not replace doing statistics on the data!)
 
 ```{r}
-
 ggplot(data = ci_np, mapping = aes(x = year, y = visitors)) +
   geom_point() +
   geom_smooth()
+
+ggplot(data = ci_np, mapping = aes(x = year, y = visitors)) +
+  geom_point() +
+  geom_smooth(method = lm)
 
 ```
 
@@ -191,7 +195,7 @@ R knows what order the arguments of functions should be in. Up until now, we hav
 
 ```{r}
 ggplot(ci_np, aes(x = year, y = visitors)) +
-  geom_point(shape = 8, color = "blue")
+  geom_point(shape = 7, color = "blue")
 ```
 
 ### Q3: Modify the lineplot
@@ -199,6 +203,8 @@ ggplot(ci_np, aes(x = year, y = visitors)) +
 Let's go back to the lineplot. Create the lineplot, but this time, with a dashed linetype and a different colored line.
 
 ```{r}
+ggplot(data = ci_np, mapping = aes(x = year, y = visitors)) +
+  geom_line(linetype = 2,color = "red")
 
 ```
 
@@ -260,7 +266,8 @@ It seems immediately clear that some of the stretches of points belong to separa
 Duplicate the scatterplot from above, but make the color of points vary with the park name.
 
 ```{r include = TRUE}
-
+ggplot(data = ca_np, mapping = aes(x = year, y = visitors)) +
+  geom_point(aes(color = park_name))
 
 ```
 
@@ -298,12 +305,33 @@ In this next part of the activity, you will take what you have learned - from re
 
 Explore this dataset a little bit and then write a research question that you would like to answer.
 
+```{r}
+###ANSWER: Is there a relationship between amount of catch and species of abalone 
+abalone <- read.csv(file = "abalone_landings.csv")
+
+```
+
 ### Q7 Make a graph to answer your question
 
 Use what you have learned to make a graph to answer that question. Try and add a personal twist to the graph (but no stress - the next activity will be all about customizing graphs and making them prettier/more readable!).
 
-After you have made a graph, write 1) a sentence or two about what you have learned from the graph and 2) a follow-up research question (is there additional data that you might want to acquire for your follow-up question?).
+After you have made a graph, write 1) a sentence or two about what you have learned from the graph and 2) a follow-up research question (is there additional data that you might want to acquire for your follow-up question?
+
+```{r}
+abalone_plot <- ggplot(data = abalone, mapping = aes(x = Abalone_Species,y = Abalone_Landings_lbs)) +
+  geom_boxplot(aes(color = Abalone_Species)) +
+  geom_jitter(aes(color = Abalone_Species))
+  
+abalone_plot
+#ANSWERS: 1) We learned that black and red have the highest mean catch weight, while White, Green, and Pink remained relatively low.
+#2) Is the higher catch rate of some species due to higher abundance or greater fishing patterns? 
+
+```
 
 ### Q8 Export the graph
 
 Use your expert googling skills to figure out how to export a graph from RStudio! (hint: `ggsave()`). After you've done that, paste your research question, graph, what you learned, and your follow-up question into this slide deck: <https://docs.google.com/presentation/d/1wAGmbArAW2YKmufrBbzCQ3BcDdwDknzgoRHYEmFXJko/edit?usp=sharing>
+
+```{r}
+ggsave("abalone_plot.png", plot = abalone_plot)
+```
